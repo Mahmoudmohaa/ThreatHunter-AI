@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Login · ThreatHunter AI{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card border-secondary shadow-lg th-auth-card">
+        <div class="card-body p-4 p-md-5">
+          <h1 class="h4 mb-1">Operator sign-in</h1>
+          <p class="text-secondary small mb-4">Use the credentials you registered with.</p>
+
+          <form method="post" action="{{ url_for('auth.login') }}" novalidate>
+            <div class="mb-3">
+              <label for="username" class="form-label">Username</label>
+              <input type="text" class="form-control th-input" id="username" name="username" autocomplete="username" required>
+            </div>
+            <div class="mb-3">
+              <label for="password" class="form-label">Password</label>
+              <input type="password" class="form-control th-input" id="password" name="password" autocomplete="current-password" required>
+            </div>
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-th-primary">Enter dashboard</button>
+              <a class="btn btn-link text-secondary" href="{{ url_for('auth.register') }}">Need an account? Register</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

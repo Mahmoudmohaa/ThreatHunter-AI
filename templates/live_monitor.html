@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Live monitor · ThreatHunter AI v3{% endblock %}
+
+{% block content %}
+  <div
+    id="live-monitor-root"
+    class="th-live-monitor"
+    data-feed-url="{{ url_for('monitor.api_feed') }}"
+    data-refresh-ms="4000"
+  >
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-start gap-3 mb-4">
+      <div>
+        <p class="text-uppercase text-secondary small th-kicker mb-1">Passive capture · educational</p>
+        <h1 class="h3 mb-1">Live network monitor</h1>
+        <p class="text-secondary small mb-0">
+          Scapy captures <strong>metadata only</strong> (addresses, protocol, ports). Default policy keeps
+          <strong>loopback-related</strong> traffic for safe classroom use. Detections are heuristics, not ground truth.
+        </p>
+      </div>
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <form method="post" action="{{ url_for('monitor.start_monitor') }}" class="d-inline">
+          <button type="submit" class="btn btn-success btn-sm" {% if monitor_status.running %}disabled{% endif %}>
+            Start capture
+          </button>
+        </form>
+        <form method="post" action="{{ url_for('monitor.stop_monitor') }}" class="d-inline">
+          <button type="submit" class="btn btn-outline-danger btn-sm" {% if not monitor_status.running %}disabled{% endif %}>
+            Stop capture
+          </button>
+        </form>
+      </div>
+    </div>
+
+    {% if not monitor_status.scapy_available %}
+      <div class="alert alert-warning th-alert">
+        Scapy is not installed in this environment. Run <code class="th-ip">pip install -r requirements.txt</code>
+        and restart the app.
+      </div>
+    {% endif %}
+
+    {% if monitor_status.last_error %}
+      <div class="alert alert-danger th-alert">
+        <strong>Capture issue:</strong> {{ monitor_status.last_error }}
+        <div class="small mt-1 text-secondary">On Windows, install Npcap and often run the terminal as Administrator for live capture.</div>
+      </div>
+    {% endif %}
+
+    <div class="row g-3 mb-3">
+      <div class="col-md-4">
+        <div class="card border-secondary th-status-pill h-100">
+          <div class="card-body py-3">
+            <p class="small text-secondary mb-1">Engine</p>
+            <p class="h6 mb-0" id="lm-status-running">
+              {% if monitor_status.running %}
+                <span class="text-success">Running</span>
+              {% else %}
+                <span class="text-secondary">Stopped</span>
+              {% endif %}
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card border-secondary th-status-pill h-100">
+          <div class="card-body py-3">
+            <p class="small text-secondary mb-1">Buffered packets</p>
+            <p class="h6 mb-0 text-info" id="lm-packet-count">{{ monitor_status.packet_count_visible }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card border-secondary th-status-pill h-100">
+          <div class="card-body py-3">
+            <p class="small text-secondary mb-1">Heuristic events</p>
+            <p class="h6 mb-0 text-warning" id="lm-event-count">{{ monitor_status.event_count_visible }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="small text-secondary mb-2" id="lm-last-refresh">Initial render — auto-refresh every few seconds.</p>
+
+    <div class="row g-4">
+      <div class="col-xl-7">
+        <div class="card border-secondary shadow-sm h-100">
+          <div class="card-header th-card-header d-flex justify-content-between align-items-center">
+            <span>Recent packets</span>
+            <span class="small text-secondary">Newest first</span>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive th-lm-table-wrap">
+              <table class="table table-dark table-hover mb-0 th-table align-middle">
+                <thead>
+                  <tr>
+                    <th scope="col">Time</th>
+                    <th scope="col">Proto</th>
+                    <th scope="col">Source</th>
+                    <th scope="col">Destination</th>
+                    <th scope="col">Detail</th>
+                  </tr>
+                </thead>
+                <tbody id="lm-packet-rows">
+                  <tr><td colspan="5" class="text-center text-secondary py-4">Waiting for data…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-5">
+        <div class="card border-secondary shadow-sm h-100">
+          <div class="card-header th-card-header d-flex justify-content-between align-items-center">
+            <span>Suspicious patterns</span>
+            <span class="th-live-indicator"><span class="th-live-dot"></span> Heuristics</span>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive th-lm-table-wrap">
+              <table class="table table-dark table-hover mb-0 th-table align-middle">
+                <thead>
+                  <tr>
+                    <th scope="col">Time</th>
+                    <th scope="col">Rule</th>
+                    <th scope="col">Sev</th>
+                    <th scope="col">Source</th>
+                    <th scope="col">Summary</th>
+                  </tr>
+                </thead>
+                <tbody id="lm-event-rows">
+                  <tr><td colspan="5" class="text-center text-secondary py-4">No detections yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card-footer small text-secondary border-secondary">
+            Matching rows are also written to <strong>Threat logs</strong> (category “Network (auto)”) with cooldown to limit noise.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/live_monitor.js') }}" defer></script>
+{% endblock %}

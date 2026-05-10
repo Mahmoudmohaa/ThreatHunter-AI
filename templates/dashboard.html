@@ -1,0 +1,426 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · ThreatHunter AI v3{% endblock %}
+
+{% macro severity_badge(level) -%}
+  {%- if level == 'critical' -%}
+    <span class="badge rounded-pill th-badge th-badge-critical">Critical</span>
+  {%- elif level == 'high' -%}
+    <span class="badge rounded-pill th-badge th-badge-high">High</span>
+  {%- elif level == 'medium' -%}
+    <span class="badge rounded-pill th-badge th-badge-medium">Medium</span>
+  {%- else -%}
+    <span class="badge rounded-pill th-badge th-badge-low">Low</span>
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro category_badge(cat) -%}
+  <span class="badge rounded-pill th-cat-badge">{{ category_labels.get(cat, cat|replace('_', ' ')|title) }}</span>
+{%- endmacro %}
+
+{% block content %}
+  <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4 pb-lg-2">
+    <div>
+      <p class="text-uppercase text-secondary small th-kicker mb-1">Security operations</p>
+      <h1 class="h3 mb-1 th-page-title">Mission dashboard</h1>
+      <p class="text-secondary small mb-0">ThreatHunter AI v3 — adds educational Scapy monitoring &amp; auto network-derived threats.</p>
+    </div>
+    <div class="text-lg-end small text-secondary th-session-meta">
+      <div>Operator: <span class="text-light">{{ current_user.username }}</span></div>
+      <div class="th-pulse-dot">Session active · synthetic alert stream enabled</div>
+    </div>
+  </div>
+
+  {# Search & filters (GET) preserve state via hidden fields on POST forms #}
+  <div class="card border-secondary shadow-sm mb-4 th-filter-card">
+    <div class="card-body py-3">
+      <form class="row g-2 g-md-3 align-items-end" method="get" action="{{ url_for('dashboard.dashboard_home') }}" id="threat-filter-form">
+        <div class="col-md-4 col-lg-4">
+          <label for="filter_q" class="form-label small text-secondary mb-1">Search title</label>
+          <input type="search" class="form-control th-input" id="filter_q" name="q" value="{{ filter_q }}"
+                 placeholder="Keyword in title…" autocomplete="off">
+        </div>
+        <div class="col-6 col-md-3 col-lg-2">
+          <label for="filter_severity" class="form-label small text-secondary mb-1">Severity</label>
+          <select class="form-select th-input" id="filter_severity" name="severity">
+            <option value="">All</option>
+            {% for value, label in [('critical', 'Critical'), ('high', 'High'), ('medium', 'Medium'), ('low', 'Low')] %}
+              <option value="{{ value }}" {% if filter_severity == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-6 col-md-3 col-lg-3">
+          <label for="filter_category" class="form-label small text-secondary mb-1">Category</label>
+          <select class="form-select th-input" id="filter_category" name="category">
+            <option value="">All</option>
+            {% for value, label in category_options %}
+              <option value="{{ value }}" {% if filter_category == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12 col-md-2 col-lg-3 d-flex gap-2">
+          <button type="submit" class="btn btn-th-primary flex-grow-1">Apply</button>
+          <a class="btn btn-outline-secondary" href="{{ url_for('dashboard.dashboard_home') }}" title="Clear filters">Reset</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {% set max_sev = [severity_counts.values()|max, 1]|max %}
+
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-5 g-3 mb-4">
+    <div class="col">
+      <div class="card border-secondary th-metric-card h-100 shadow-sm th-hover-lift">
+        <div class="card-body">
+          <p class="text-secondary text-uppercase small mb-1">Total threats</p>
+          <p class="display-6 fw-bold mb-0 text-info">{{ total_threats }}</p>
+          <p class="small text-secondary mb-0">Matching current filters</p>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card border-secondary th-metric-card h-100 shadow-sm th-hover-lift">
+        <div class="card-body">
+          <p class="text-secondary text-uppercase small mb-1">Suspicious IPs</p>
+          <p class="display-6 fw-bold mb-0 text-warning">{{ suspicious_ip_count }}</p>
+          <p class="small text-secondary mb-0">Distinct · High/Critical</p>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card border-secondary th-metric-card h-100 shadow-sm th-hover-lift">
+        <div class="card-body">
+          <p class="text-secondary text-uppercase small mb-1">24h activity</p>
+          <p class="display-6 fw-bold mb-0 text-light">{{ recent_activity_count }}</p>
+          <p class="small text-secondary mb-0">Rolling window</p>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card border-secondary th-metric-card h-100 shadow-sm th-hover-lift">
+        <div class="card-body">
+          <p class="text-secondary text-uppercase small mb-1">Severity focus</p>
+          <p class="h4 mb-1 text-danger">{{ severity_counts.get('critical', 0) }} critical</p>
+          <p class="small text-secondary mb-0">Triage highest first</p>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <a href="{{ url_for('monitor.live_monitor_page') }}" class="text-decoration-none d-block h-100 th-metric-link">
+        <div class="card border-secondary th-metric-card h-100 shadow-sm th-hover-lift th-metric-card-accent">
+          <div class="card-body">
+            <p class="text-secondary text-uppercase small mb-1">Network events</p>
+            <p class="display-6 fw-bold mb-0 text-success">{{ network_threat_count }}</p>
+            <p class="small text-secondary mb-0">Auto-detected · open live monitor →</p>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <div class="card border-secondary shadow-sm mb-4 th-network-strip">
+    <div class="card-header th-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span>Latest network monitor alerts</span>
+      <a class="btn btn-sm btn-outline-info" href="{{ url_for('monitor.live_monitor_page') }}">Live monitor</a>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-dark table-hover mb-0 th-table align-middle">
+          <thead>
+            <tr>
+              <th scope="col">Severity</th>
+              <th scope="col">Title</th>
+              <th scope="col">Source IP</th>
+              <th scope="col">Time (UTC)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if latest_network_logs %}
+              {% for log in latest_network_logs %}
+                <tr>
+                  <td>{{ severity_badge(log.severity) }}</td>
+                  <td class="fw-semibold">{{ log.title }}</td>
+                  <td><code class="th-ip">{{ log.source_ip }}</code></td>
+                  <td class="text-secondary small">{{ log.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="4" class="text-center text-secondary py-4">
+                  No network-derived threats yet. Start capture on the Live monitor page (local / educational scope).
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-4">
+      <div class="card border-secondary shadow-sm h-100 th-chart-card">
+        <div class="card-header th-card-header">Severity mix</div>
+        <div class="card-body th-chart-body">
+          <canvas id="chartSeverity" aria-label="Severity distribution pie chart" role="img"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card border-secondary shadow-sm h-100 th-chart-card">
+        <div class="card-header th-card-header">7-day activity</div>
+        <div class="card-body th-chart-body">
+          <canvas id="chartActivity" aria-label="Threat activity bar chart" role="img"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card border-secondary shadow-sm h-100 th-live-card">
+        <div class="card-header th-card-header d-flex justify-content-between align-items-center">
+          <span>Live alerts</span>
+          <span class="th-live-indicator"><span class="th-live-dot"></span> Simulated</span>
+        </div>
+        <div class="card-body p-0">
+          <ul class="list-group list-group-flush th-live-list" id="th-live-alerts" aria-live="polite"></ul>
+        </div>
+        <div class="card-footer small text-secondary border-secondary th-live-footer">
+          Demo stream only — not connected to real telemetry.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-5">
+      <div class="card border-secondary shadow-sm h-100">
+        <div class="card-header th-card-header d-flex justify-content-between align-items-center">
+          <span>Severity distribution</span>
+          <span class="badge text-bg-dark border border-secondary">Bars</span>
+        </div>
+        <div class="card-body">
+          {% for sev in ['critical', 'high', 'medium', 'low'] %}
+            {% set count = severity_counts.get(sev, 0) %}
+            {% set pct = (count / max_sev * 100) | round(1) %}
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small mb-1">
+                <span class="text-secondary text-uppercase">{{ sev }}</span>
+                <span class="text-light">{{ count }}</span>
+              </div>
+              <div class="progress th-progress">
+                <div class="progress-bar th-sev-bar-{{ sev }}" role="progressbar"
+                     style="width: {{ pct }}%;" aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100"></div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="card border-secondary shadow-sm">
+        <div class="card-header th-card-header">
+          Log new threat
+        </div>
+        <div class="card-body">
+          <form method="post" action="{{ url_for('dashboard.dashboard_home') }}" class="row g-3" novalidate>
+            <input type="hidden" name="ret_q" value="{{ filter_q }}">
+            <input type="hidden" name="ret_severity" value="{{ filter_severity }}">
+            <input type="hidden" name="ret_category" value="{{ filter_category }}">
+            <div class="col-md-6">
+              <label for="title" class="form-label">Threat title</label>
+              <input type="text" class="form-control th-input {% if form_errors.get('title') %}is-invalid{% endif %}"
+                     id="title" name="title" value="{{ form_values.get('title', '') }}" maxlength="200" required>
+              {% if form_errors.get('title') %}
+                <div class="invalid-feedback">{{ form_errors.title }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-3">
+              <label for="severity" class="form-label">Severity</label>
+              <select class="form-select th-input {% if form_errors.get('severity') %}is-invalid{% endif %}"
+                      id="severity" name="severity" required>
+                <option value="" disabled {% if not form_values.get('severity') %}selected{% endif %}>Level</option>
+                {% for value, label in [('low', 'Low'), ('medium', 'Medium'), ('high', 'High'), ('critical', 'Critical')] %}
+                  <option value="{{ value }}" {% if form_values.get('severity') == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              {% if form_errors.get('severity') %}
+                <div class="invalid-feedback">{{ form_errors.severity }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-3">
+              <label for="category" class="form-label">Category</label>
+              <select class="form-select th-input {% if form_errors.get('category') %}is-invalid{% endif %}"
+                      id="category" name="category" required>
+                <option value="" disabled {% if not form_values.get('category') %}selected{% endif %}>Type</option>
+                {% for value, label in category_options %}
+                  <option value="{{ value }}" {% if form_values.get('category') == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              {% if form_errors.get('category') %}
+                <div class="invalid-feedback">{{ form_errors.category }}</div>
+              {% endif %}
+            </div>
+            <div class="col-12">
+              <label for="source_ip" class="form-label">Source IP</label>
+              <input type="text" class="form-control th-input {% if form_errors.get('source_ip') %}is-invalid{% endif %}"
+                     id="source_ip" name="source_ip" value="{{ form_values.get('source_ip', '') }}"
+                     placeholder="e.g. 198.51.100.23" required>
+              {% if form_errors.get('source_ip') %}
+                <div class="invalid-feedback">{{ form_errors.source_ip }}</div>
+              {% endif %}
+            </div>
+            <div class="col-12">
+              <label for="description" class="form-label">Description</label>
+              <textarea class="form-control th-input {% if form_errors.get('description') %}is-invalid{% endif %}"
+                        id="description" name="description" rows="3" required>{{ form_values.get('description', '') }}</textarea>
+              {% if form_errors.get('description') %}
+                <div class="invalid-feedback">{{ form_errors.description }}</div>
+              {% endif %}
+            </div>
+            <div class="col-12 d-flex justify-content-end gap-2 pt-1">
+              <button type="reset" class="btn btn-outline-secondary btn-sm">Clear</button>
+              <button type="submit" class="btn btn-th-primary">Save threat log</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card border-secondary shadow-sm th-table-card">
+    <div class="card-header th-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span>Threat inventory</span>
+      <span class="small text-secondary">Up to 25 rows · filtered set</span>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-dark table-hover mb-0 th-table align-middle">
+          <thead>
+            <tr>
+              <th scope="col">Severity</th>
+              <th scope="col">Category</th>
+              <th scope="col">Title</th>
+              <th scope="col">Source IP</th>
+              <th scope="col">Timestamp (UTC)</th>
+              <th scope="col" class="text-end th-actions-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if recent_logs %}
+              {% for log in recent_logs %}
+                <tr class="th-table-row">
+                  <td>{{ severity_badge(log.severity) }}</td>
+                  <td>{{ category_badge(log.category) }}</td>
+                  <td class="fw-semibold th-title-cell">{{ log.title }}</td>
+                  <td><code class="th-ip">{{ log.source_ip }}</code></td>
+                  <td class="text-secondary small text-nowrap">{{ log.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                  <td class="text-end text-nowrap">
+                    <button type="button" class="btn btn-sm btn-outline-info th-action-btn"
+                            data-bs-toggle="modal" data-bs-target="#editThreatModal"
+                            data-id="{{ log.id }}"
+                            data-title="{{ log.title|e }}"
+                            data-description="{{ log.description | replace('\n', ' ') | e }}"
+                            data-source-ip="{{ log.source_ip|e }}"
+                            data-severity="{{ log.severity }}"
+                            data-category="{{ log.category }}"
+                            data-edit-url="{{ url_for('dashboard.edit_threat', threat_id=log.id) }}">Edit</button>
+                    <button type="button" class="btn btn-sm btn-outline-danger th-action-btn"
+                            data-bs-toggle="modal" data-bs-target="#deleteThreatModal"
+                            data-title="{{ log.title|e }}"
+                            data-delete-url="{{ url_for('dashboard.delete_threat', threat_id=log.id) }}">Delete</button>
+                  </td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="6" class="text-center text-secondary py-5">No threats match these filters.</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  {# Edit modal #}
+  <div class="modal fade th-modal" id="editThreatModal" tabindex="-1" aria-labelledby="editThreatModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-secondary bg-dark text-light">
+        <div class="modal-header border-secondary">
+          <h2 class="modal-title h5" id="editThreatModalLabel">Edit threat log</h2>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form method="post" id="editThreatForm" action="#">
+          <input type="hidden" name="ret_q" value="{{ filter_q }}">
+          <input type="hidden" name="ret_severity" value="{{ filter_severity }}">
+          <input type="hidden" name="ret_category" value="{{ filter_category }}">
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="edit_title">Title</label>
+                <input type="text" class="form-control th-input" name="title" id="edit_title" maxlength="200" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" for="edit_severity">Severity</label>
+                <select class="form-select th-input" name="severity" id="edit_severity" required>
+                  {% for value, label in [('low', 'Low'), ('medium', 'Medium'), ('high', 'High'), ('critical', 'Critical')] %}
+                    <option value="{{ value }}">{{ label }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" for="edit_category">Category</label>
+                <select class="form-select th-input" name="category" id="edit_category" required>
+                  {% for value, label in category_options %}
+                    <option value="{{ value }}">{{ label }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="edit_source_ip">Source IP</label>
+                <input type="text" class="form-control th-input" name="source_ip" id="edit_source_ip" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="edit_description">Description</label>
+                <textarea class="form-control th-input" name="description" id="edit_description" rows="3" required></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer border-secondary">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-th-primary">Save changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  {# Delete confirmation modal #}
+  <div class="modal fade th-modal" id="deleteThreatModal" tabindex="-1" aria-labelledby="deleteThreatModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-secondary bg-dark text-light">
+        <div class="modal-header border-secondary">
+          <h2 class="modal-title h5" id="deleteThreatModalLabel">Delete threat log</h2>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form method="post" id="deleteThreatForm" action="#">
+          <input type="hidden" name="ret_q" value="{{ filter_q }}">
+          <input type="hidden" name="ret_severity" value="{{ filter_severity }}">
+          <input type="hidden" name="ret_category" value="{{ filter_category }}">
+          <div class="modal-body">
+            <p class="mb-0">This permanently removes the record <strong id="deleteThreatTitle"></strong>. Continue?</p>
+          </div>
+          <div class="modal-footer border-secondary">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-danger">Delete</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" id="th-chart-config">{{ chart_config|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+{% endblock %}

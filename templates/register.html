@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Register · ThreatHunter AI{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+      <div class="card border-secondary shadow-lg th-auth-card">
+        <div class="card-body p-4 p-md-5">
+          <h1 class="h4 mb-1">Create operator account</h1>
+          <p class="text-secondary small mb-4">
+            Passwords are hashed before they touch the database. Choose a strong passphrase.
+          </p>
+
+          <form method="post" action="{{ url_for('auth.register') }}" novalidate>
+            <div class="mb-3">
+              <label for="username" class="form-label">Username</label>
+              <input type="text" class="form-control th-input" id="username" name="username" autocomplete="username" required>
+              <div class="form-text">Letters, numbers, and underscores — minimum 3 characters.</div>
+            </div>
+            <div class="mb-3">
+              <label for="email" class="form-label">Email</label>
+              <input type="email" class="form-control th-input" id="email" name="email" autocomplete="email" required>
+            </div>
+            <div class="mb-3">
+              <label for="password" class="form-label">Password</label>
+              <input type="password" class="form-control th-input" id="password" name="password" autocomplete="new-password" required>
+              <div class="form-text">At least 8 characters.</div>
+            </div>
+            <div class="mb-4">
+              <label for="confirm_password" class="form-label">Confirm password</label>
+              <input type="password" class="form-control th-input" id="confirm_password" name="confirm_password" autocomplete="new-password" required>
+            </div>
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-th-primary">Register &amp; continue</button>
+              <a class="btn btn-link text-secondary" href="{{ url_for('auth.login') }}">Already registered? Login</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

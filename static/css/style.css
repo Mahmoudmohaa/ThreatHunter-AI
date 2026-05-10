@@ -1,0 +1,407 @@
+/* ThreatHunter AI — dark cybersecurity theme layered on Bootstrap 5 */
+
+:root {
+  --th-bg-deep: #05060d;
+  --th-bg-panel: #0f111a;
+  --th-border: #24283b;
+  --th-accent: #3dd6d0;
+  --th-accent-strong: #5efce8;
+  --th-muted: #9ba4c4;
+  --th-grid: rgba(94, 252, 232, 0.05);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body.th-body {
+  font-family: "Outfit", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--th-bg-deep);
+  background-image:
+    linear-gradient(120deg, var(--th-grid) 1px, transparent 1px),
+    linear-gradient(210deg, rgba(61, 214, 208, 0.08), transparent 55%),
+    radial-gradient(circle at top, rgba(61, 214, 208, 0.12), transparent 55%);
+  background-size: 32px 32px, 100% 100%, 100% 100%;
+  color: #e6e9ff;
+  min-height: 100vh;
+}
+
+code,
+.th-ip {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  color: var(--th-accent-strong);
+  font-size: 0.9rem;
+}
+
+.th-navbar {
+  background: rgba(8, 10, 18, 0.92);
+  backdrop-filter: blur(12px);
+}
+
+.th-brand {
+  letter-spacing: 0.02em;
+  color: #f5f7ff !important;
+}
+
+.th-brand-icon {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  margin-right: 0.35rem;
+  border-radius: 999px;
+  background: radial-gradient(circle, var(--th-accent-strong), #0ea5e9);
+  box-shadow: 0 0 12px rgba(94, 252, 232, 0.9);
+  vertical-align: middle;
+}
+
+.navbar-toggler-icon {
+  filter: invert(1);
+}
+
+.th-main {
+  position: relative;
+}
+
+.th-footer {
+  background: rgba(5, 6, 13, 0.95);
+}
+
+.th-kicker {
+  letter-spacing: 0.16em;
+}
+
+.th-headline {
+  letter-spacing: -0.02em;
+}
+
+.th-hero-card {
+  background: radial-gradient(circle at top left, rgba(61, 214, 208, 0.18), rgba(15, 17, 26, 0.96));
+}
+
+.th-feature-card {
+  background-color: rgba(15, 17, 26, 0.9);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.th-feature-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(61, 214, 208, 0.55) !important;
+  box-shadow: 0 0 0 1px rgba(61, 214, 208, 0.35);
+}
+
+.th-auth-card {
+  background: linear-gradient(145deg, rgba(15, 17, 26, 0.98), rgba(8, 10, 18, 0.98));
+}
+
+.th-metric-card {
+  background: radial-gradient(circle at top, rgba(61, 214, 208, 0.12), rgba(15, 17, 26, 0.96));
+}
+
+.th-card-header {
+  background: rgba(15, 17, 26, 0.95);
+  color: #f8fafc;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+}
+
+.th-input,
+.form-select.th-input {
+  background-color: rgba(5, 6, 13, 0.85);
+  border-color: var(--th-border);
+  color: #f8fafc;
+}
+
+.th-input:focus,
+.form-select.th-input:focus {
+  border-color: rgba(61, 214, 208, 0.8);
+  box-shadow: 0 0 0 0.15rem rgba(61, 214, 208, 0.25);
+}
+
+.btn-th-primary {
+  --bs-btn-color: #041016;
+  --bs-btn-bg: var(--th-accent);
+  --bs-btn-border-color: var(--th-accent);
+  --bs-btn-hover-bg: var(--th-accent-strong);
+  --bs-btn-hover-border-color: var(--th-accent-strong);
+  --bs-btn-hover-color: #041016;
+  --bs-btn-active-bg: #2bb3ad;
+  --bs-btn-active-border-color: #2bb3ad;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+}
+
+.th-progress {
+  height: 0.45rem;
+  background-color: rgba(15, 23, 42, 0.9);
+  border-radius: 999px;
+}
+
+.th-sev-bar-critical {
+  background: linear-gradient(90deg, #f97316, #ef4444);
+}
+
+.th-sev-bar-high {
+  background: linear-gradient(90deg, #facc15, #f97316);
+}
+
+.th-sev-bar-medium {
+  background: linear-gradient(90deg, #38bdf8, #6366f1);
+}
+
+.th-sev-bar-low {
+  background: linear-gradient(90deg, #22c55e, #4ade80);
+}
+
+.th-badge {
+  min-width: 5.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.65rem;
+}
+
+.th-badge-critical {
+  background: rgba(248, 113, 113, 0.18);
+  color: #fecaca;
+  border: 1px solid rgba(248, 113, 113, 0.7);
+}
+
+.th-badge-high {
+  background: rgba(251, 191, 36, 0.16);
+  color: #facc15;
+  border: 1px solid rgba(251, 191, 36, 0.7);
+}
+
+.th-badge-medium {
+  background: rgba(56, 189, 248, 0.16);
+  color: #e0f2fe;
+  border: 1px solid rgba(56, 189, 248, 0.7);
+}
+
+.th-badge-low {
+  background: rgba(52, 211, 153, 0.16);
+  color: #bbf7d0;
+  border: 1px solid rgba(52, 211, 153, 0.7);
+}
+
+.th-table thead th {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--th-muted) !important;
+  border-bottom-color: var(--th-border) !important;
+}
+
+.th-table tbody td {
+  border-color: rgba(36, 40, 59, 0.7) !important;
+}
+
+.th-table tbody tr:hover td {
+  background-color: rgba(15, 23, 42, 0.85);
+}
+
+.th-alert {
+  border-radius: 0.75rem;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.th-flash-stack .alert {
+  margin-bottom: 0.5rem;
+}
+
+/* --- v2: filters, charts, category badges, table, modals --- */
+
+.th-filter-card {
+  background: rgba(15, 17, 26, 0.92);
+}
+
+.th-hover-lift {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.th-hover-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.35);
+  border-color: rgba(61, 214, 208, 0.35) !important;
+}
+
+.th-chart-card,
+.th-live-card {
+  background: rgba(15, 17, 26, 0.92);
+  min-height: 280px;
+}
+
+.th-chart-body {
+  height: 220px;
+  position: relative;
+}
+
+.th-live-list {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.th-live-item {
+  animation: th-fade-in 0.35s ease;
+}
+
+@keyframes th-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.th-live-indicator {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--th-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.th-live-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.9);
+  animation: th-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes th-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.th-live-sev {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.th-live-sev-critical {
+  color: #fecaca;
+}
+
+.th-live-sev-high {
+  color: #facc15;
+}
+
+.th-live-sev-medium {
+  color: #7dd3fc;
+}
+
+.th-live-footer {
+  background: rgba(5, 6, 13, 0.6);
+}
+
+.th-cat-badge {
+  background: rgba(99, 102, 241, 0.2);
+  color: #c7d2fe;
+  border: 1px solid rgba(129, 140, 248, 0.55);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  min-width: 0;
+}
+
+.th-table-card {
+  background: rgba(15, 17, 26, 0.55);
+}
+
+.th-table-row {
+  transition: background-color 0.15s ease;
+}
+
+.th-table-row:hover {
+  background-color: rgba(61, 214, 208, 0.06) !important;
+}
+
+.th-title-cell {
+  max-width: 220px;
+}
+
+@media (min-width: 992px) {
+  .th-title-cell {
+    max-width: 320px;
+  }
+}
+
+.th-actions-col {
+  width: 1%;
+}
+
+.th-action-btn {
+  margin-left: 0.25rem;
+}
+
+.th-modal .modal-content {
+  background: linear-gradient(160deg, #12141f, #0a0b12);
+}
+
+.th-session-meta .th-pulse-dot::before {
+  content: "";
+  display: inline-block;
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 50%;
+  background: #4ade80;
+  margin-right: 0.4rem;
+  vertical-align: middle;
+  box-shadow: 0 0 6px rgba(74, 222, 128, 0.8);
+}
+
+.th-page-title {
+  letter-spacing: -0.02em;
+}
+
+.th-metric-link {
+  color: inherit;
+}
+
+.th-metric-card-accent {
+  border-color: rgba(74, 222, 128, 0.35) !important;
+}
+
+.th-network-strip {
+  background: rgba(15, 17, 26, 0.75);
+}
+
+.th-live-monitor .th-lm-table-wrap {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.th-status-pill {
+  background: rgba(15, 17, 26, 0.9);
+}
+
+@media (max-width: 575.98px) {
+  .display-6 {
+    font-size: 2rem;
+  }
+
+  .th-action-btn {
+    display: block;
+    width: 100%;
+    margin: 0.25rem 0 0 0;
+  }
+}
